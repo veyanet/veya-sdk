@@ -25,7 +25,7 @@ export const SDK_SURFACE = {
 } as const;
 
 export { VeyaClient } from "./client/VeyaClient.js";
-export { VeyaTiers, VeyaApiError, getTier, getTierTable, DEFAULT_API_URL } from "./client/tiers.js";
+export { VeyaTiers, VeyaApiError, getTier, getTierTable, DEFAULT_API_URL, SDK_CLIENT_ID } from "./client/tiers.js";
 export type { AccountTier, TierLimits, TierTable, TierTableEntry, TierId, VeyaApiOptions, MessageSigner } from "./client/tiers.js";
 export { proveInput, canonicalJson, TX_HASH_RE } from "./proof.js";
 export {

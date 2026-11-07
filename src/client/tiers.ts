@@ -82,6 +82,18 @@ export interface VeyaApiOptions {
 }
 
 /** A non-2xx API answer. `code` is the API code (DAILY_LIMIT, RATE_LIMIT, WALLET_TAKEN, …). */
+/** Sent as `X-Veya-Client` so the API can count SDK calls (GET /v1/stats `calls.sdk`). Keep in step with SDK_VERSION. */
+export const SDK_CLIENT_ID = "sdk/1.2.13";
+
+/**
+ * `X-Veya-Client` outside browsers only. A browser would need a CORS preflight for a custom header, and an API
+ * that predates the header would refuse it, so browser calls send nothing extra. Holds no key, wallet or user data.
+ */
+export function clientHeaders(): Record<string, string> {
+  const g = globalThis as { window?: unknown; document?: unknown };
+  return g.window !== undefined && g.document !== undefined ? {} : { "x-veya-client": SDK_CLIENT_ID };
+}
+
 export class VeyaApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -119,7 +131,7 @@ export class VeyaTiers {
   }
 
   private async request<T>(path: string, init: { method?: string; body?: unknown; auth?: boolean } = {}): Promise<T> {
-    const headers: Record<string, string> = { accept: "application/json" };
+    const headers: Record<string, string> = { accept: "application/json", ...clientHeaders() };
     if (init.body !== undefined) headers["content-type"] = "application/json";
     if (init.auth) {
       if (!this.apiKey) throw new Error("This call needs an API key or session token (apiKey option)");
