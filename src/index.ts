@@ -88,8 +88,22 @@ export * from "./memory/nullifier.js";
 export * from "./spending/limits.js";
 export { EvmAnchor } from "./client/evm.js";
 export { parseVeyaLogs, parseProofFromTransaction } from "./client/receipts.js";
+export { VeyaAgentControl, VeyaPermissions, VeyaTasks, VeyaActivity, isOnChain } from "./client/agentControl.js";
 export { VeyaStats, getStats } from "./client/stats.js";
 export type { VeyaProgressStats, StatFigure, StatSource, StatsNetworkName, StatsDailyPoint, CallWindows } from "./client/stats.js";
+export type {
+  Grant,
+  GrantStatus,
+  GrantRequest,
+  TypedDataPayload,
+  TypedDataSigner,
+  TxSender,
+  WalletTx,
+  EmergencyStopResult,
+  OnChainEvidence,
+  ActivityReceipt,
+  TaskQuote,
+} from "./client/agentControl.js";
 export type { ParsedVeyaProof } from "./client/receipts.js";
 export * from "./program/instructions.js";
 export {
