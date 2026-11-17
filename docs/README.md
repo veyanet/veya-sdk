@@ -283,6 +283,8 @@ Related surfaces (outside this package):
 | Guide | Responsibility |
 |-------|----------------|
 | [sdk/configuration.md](./sdk/configuration.md) | `VeyaClientConfig`, environment variables, `resolveConfig` |
+| [sdk/agent-control.md](./sdk/agent-control.md) | `VeyaAgentControl`: wallet permissions, priced tasks, receipts timeline (non-custodial; tested on testnet, unreleased) |
+| [sdk/stats.md](./sdk/stats.md) | `VeyaStats` / `getStats()`: public progress numbers from `GET /v1/stats` with source, network and as-of on every figure |
 | [sdk/pq-crypto.md](./sdk/pq-crypto.md) | SDK PQ primitives: keygen, sign, verify, BLAKE3 hash |
 | [sdk/evm-anchoring.md](./sdk/evm-anchoring.md) | `EvmAnchor`, ethers v6 writes, chain-id guard |
 | [sdk/sealed-execution.md](./sdk/sealed-execution.md) | `protectedExec`, sealed-node HTTP protocol |
