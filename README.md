@@ -3,7 +3,7 @@
 
   # VEYA TypeScript SDK
 
-  **The official client for post-quantum agent identity, 2-of-3 consensus, sealed execution, and protocol settlement on Robinhood Chain.**
+  **The official TypeScript client for Veya, the trust layer for AI agents that touch money: allow, limit, block, and prove with receipts on Robinhood Chain.**
 
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
   [![NPM Version](https://img.shields.io/badge/@veyanet/sdk-1.2.13-cb3837.svg?style=flat-edge)](https://www.npmjs.com/package/@veyanet/sdk)
@@ -17,6 +17,14 @@
 ---
 
 ## 💡 Information: What is VEYA?
+
+**Veya is the trust layer for AI agents that touch money.** Agents act for you, and Veya makes sure they only do what you allowed: **allow** the payees and tools you pick, **limit** spend per day or week, **block** anything outside the rules, and **prove** every step with a receipt on Robinhood Chain. Veya is non-custodial: funds stay in your own wallet under limited, revocable permissions (MetaMask Delegation Framework).
+
+| Status | What |
+|---|---|
+| ✅ Live in 1.2.13 (npm) | Post-quantum identity, BLAKE3 commitments, 2-of-3 consensus, sealed execution, `Veya.sol` anchoring on Mainnet, `proveInput`, `sealDecision`, `$VEYA` tier reads |
+| 🧪 In this tree, tested on Robinhood Chain Testnet, not yet published | `VeyaAgentControl` (wallet permissions, priced tasks, receipts timeline), `VeyaStats` / `getStats()` (public progress numbers) |
+| 🗺 Later | Mainnet wallet permissions (after production key storage is designed), optional plug-ins, FHE (Phase 4) |
 
 The **VEYA Protocol** is a cryptographically shielded execution layer engineered for post-quantum resilient autonomous agent fleets on **Robinhood Chain**. Traditional LLM agent frameworks suffer from severe structural vulnerabilities: because agents require private execution contexts—such as API integration credentials, proprietary system prompts, treasury authority, and policy rules—running them in standard host runtimes exposes sensitive state in plaintext to host operators, database administrators, and network intermediaries.
 
@@ -49,6 +57,8 @@ By integrating `@veyanet/sdk` into your agentic runtime, you enable the followin
     * [Sealed Execution (AES-256-GCM)](#3-sealed-execution-aes-256-gcm)
     * [On-Chain Attestation & EVM Anchoring](#4-on-chain-attestation--evm-anchoring)
     * [$VEYA Account Tiers (API limits)](#5-veya-account-tiers-api-limits)
+    * [Wallet permissions, tasks & activity](#6-wallet-permissions-tasks--activity-agent-control)
+    * [Progress numbers (`/v1/stats`)](#7-progress-numbers-v1stats)
 6. [Comprehensive Quickstart Script](#-comprehensive-quickstart-script)
 7. [Advanced Cryptography Implementation](#-advanced-cryptography-implementation)
 8. [Error Handling & Reliability](#-error-handling--reliability)
@@ -319,6 +329,56 @@ try {
 
 Source: [src/client/tiers.ts](./src/client/tiers.ts).
 
+### 6. Wallet permissions, tasks & activity (agent control)
+
+`VeyaAgentControl` talks to the VEYA API for three things: spending permissions an agent can use from **your own wallet**, priced tasks you approve before anything is spent, and one receipts timeline. Veya is non-custodial. It never asks for a private key and never holds funds. Anything that gives or removes spending power is signed or sent by your wallet, through a signer you pass in.
+
+```ts
+import { VeyaAgentControl } from "@veyanet/sdk";
+
+const veya = new VeyaAgentControl({ apiKey: process.env.VEYA_API_KEY! });
+
+// 1. Permission: Veya builds it, YOUR wallet signs it (EIP-712). Limits are enforced by Robinhood Chain contracts.
+const { grant } = await veya.permissions.grantWithSigner(
+  { agentId: "research-bot", asset: "native", periodAmount: "200000000000000", periodSec: 86_400,
+    targets: [payee], expiresAt: Math.floor(Date.now() / 1000) + 30 * 86_400, maxUses: 10 },
+  { signTypedData: (t) => walletClient.signTypedData({ ...t, account }) }, // viem; any signer works
+);
+
+// 2. Task: exact price first, your wallet approves, then it runs. Charges at most the quote.
+const { quote } = await veya.tasks.quote("What is Robinhood Chain?");
+await veya.tasks.approveWithSigner(quote.id, signer, grant.id); // pay from this permission
+const { result } = await veya.tasks.run(quote.id);               // Idempotency-Key added for you
+
+// 3. Pause (Veya-side, reversible) or stop everything: one revoke transaction from your wallet.
+await veya.permissions.pause(grant.id);
+await veya.permissions.stopEverything({ sendTransaction: (tx) => walletClient.sendTransaction({ ...tx, account, chain }) });
+
+// 4. Receipts: each one says whether a transaction backs it.
+const { receipts } = await veya.activity.receipts({ limit: 50 });
+receipts.forEach((r) => console.log(r.action, r.evidence)); // "on_chain" (with explorer links) or "recorded_by_veya"
+```
+
+* **On chain vs recorded by Veya.** `evidence: "on_chain"` means a public transaction backs the step (payment, upgrade, revoke or anchored fingerprint), with `onChain[]` explorer links. `"recorded_by_veya"` means it is Veya's own record and not on chain. `isOnChain(r)` checks this for you.
+* **Pause is not revoke.** `pause()` stops Veya from using a permission. Only an on-chain revoke (`revokeWithWallet`, `stopEverything`) removes it for everyone, and `revokedOnChain` is true only after the chain confirms.
+* **Refusals are receipts too.** A spend over the limit, to an unlisted payee, or after a pause/revoke throws `VeyaApiError` (`OVER_CAP`, `PAUSED`, `REVOKED`, …) and `err.body.receiptId` points to the refusal receipt.
+
+More: [docs/sdk/agent-control.md](./docs/sdk/agent-control.md).
+
+### 7. Progress numbers (`/v1/stats`)
+
+Public numbers, no key: agents, wallet permissions, receipts, allowed vs blocked, approvals, payments and ETH volume under permissions, unique wallets and API/SDK/MCP calls, with a 30-day daily series. One network per reply. Every figure carries `source` (`"on_chain"`, `"read_from_chain"` or `"recorded_by_veya"`), `network` and `asOf`. Zero is 0, and dev/test rows are left out (`notCounted`).
+
+```ts
+import { getStats } from "@veyanet/sdk";
+
+const s = await getStats({ network: "testnet" });
+const paid = s.totals.payments.volumeEth;           // { value: "0.000001882", source: "on_chain", network: "testnet", asOf }
+console.log(`${paid.value} ETH paid under permissions (${paid.source}, ${s.network.label}, as of ${paid.asOf})`);
+```
+
+Quote a figure with its source and network. Never call a `recorded_by_veya` figure on-chain, and never add testnet to mainnet. Definitions: [docs/sdk/stats.md](./docs/sdk/stats.md).
+
 ---
 
 ## 🚀 Comprehensive Quickstart Script
@@ -457,6 +517,8 @@ This README serves as the entry point. For detailed method-by-method breakdowns 
 | **[Deployment Guide](./docs/DEPLOYMENT.md)** | Operations | Cluster deployment, environment setup, and validator management. |
 | **[EVM Anchoring](./docs/sdk/evm-anchoring.md)** | Blockchain | `EvmAnchor` and `Veya.sol` transaction submission. |
 | **[Account Tiers](./src/client/tiers.ts)** | API | $VEYA tiers, the limits they set, and `VeyaTiers`. |
+| **[Agent control](./docs/sdk/agent-control.md)** | API | Wallet permissions, priced tasks, receipts timeline (`VeyaAgentControl`). |
+| **[Progress numbers](./docs/sdk/stats.md)** | API | `GET /v1/stats`, `VeyaStats`, what each number means. |
 | **[Configuration Reference](./docs/sdk/configuration.md)** | Config | Configuration resolution cascade and environment variables. |
 | **[Types Reference](./docs/api/types-reference.md)** | Reference | Full TypeScript interface and type map. |
 | **[Validator Cluster](./docs/operations/consensus-cluster.md)** | Operations | 2-of-3 validator fleet management. |
