@@ -8,6 +8,18 @@ This package settles on Robinhood Chain through `Veya.sol`, a protocol contract 
 
 ---
 
+## [Unreleased]
+
+### Added
+- `VeyaAgentControl` with `permissions`, `tasks` and `activity` clients for the VEYA API: wallet permissions (request, sign with your own wallet, spend, pause/resume, revoke, emergency stop with one batch revoke transaction), priced tasks (quote, approve with your wallet, run, cancel), and the receipts timeline with `evidence: "on_chain" | "recorded_by_veya"`. Helpers take a signer you control; the SDK never asks for a private key. Docs: `docs/sdk/agent-control.md`.
+- `isOnChain(receipt)`: true only when a transaction backs the receipt.
+- `VeyaStats` and `getStats({ network })` for the API's new public `GET /v1/stats`: agents, permissions, receipts by kind and evidence, allowed vs blocked, approvals, payments and ETH volume under permissions, unique wallets, call counts and a 30-day series. Every figure is typed `StatFigure<T>` (`value`, `source: "on_chain" | "read_from_chain" | "recorded_by_veya"`, `network`, `asOf`). `VeyaAgentControl` exposes the same client as `veya.stats`. Docs: `docs/sdk/stats.md`. Example: `examples/progress-stats.ts`. Test: `tests/stats.test.ts`.
+- `SDK_CLIENT_ID` (`sdk/1.2.13`). Outside browsers, API calls send `X-Veya-Client: sdk/<version>` so the API can count SDK traffic. Browsers send nothing extra, so there is no new CORS preflight.
+
+### Changed
+- README lead now states the approved positioning (allow, limit, block, prove with receipts on Robinhood Chain; non-custodial) and a status table (live in 1.2.13 / in this tree on testnet / later).
+- `VeyaAgentControl` request headers: `init.headers` can no longer override `accept` or `authorization`.
+
 ## [1.2.13] — 2026-11-06
 
 Packaging, version and documentation release, published together with `@veyanet/mcp` 1.2.13, which pins this version exactly. The runtime source (`src/`) is the same as 1.2.12: no API, ABI, settlement, sealed-execution or post-quantum changes, and no new exports.
