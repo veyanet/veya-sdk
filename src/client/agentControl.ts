@@ -100,6 +100,10 @@ export interface TaskQuote {
   expiresAt: string;
   fundingMode?: "ledger" | "permission" | string;
   permissionId?: string | null;
+  /** Approvals inbox: "app" = the owner asked in the Veya app; "agent" = an agent with one of the owner's API keys. */
+  requestedVia?: "app" | "agent";
+  /** Name of the owner's API key the agent used (owner-only). */
+  requestedByKey?: string | null;
   [k: string]: unknown;
 }
 
