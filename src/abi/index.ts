@@ -12,8 +12,9 @@ import artifact from "./Veya.json" with { type: "json" };
 
 export const VEYA_ABI = artifact.abi as InterfaceAbi;
 export const VEYA_BYTECODE = artifact.bytecode as string;
+/** Veya.sol on Robinhood Chain mainnet (4663). Same value as ROBINHOOD_MAINNET.contractAddress. */
 export const VEYA_PROTOCOL_CONTRACT_ADDRESS =
-  "0x1a1Dc3c55550FCE9F70ef6cDEeF967c0b72a5d84";
+  "0x87dC582eEA544A434a5C1e30Ca3d12c1e548a674";
 export const VEYA_CONTRACT_ADDRESS = VEYA_PROTOCOL_CONTRACT_ADDRESS;
 
 export function abiFunctionNames(): string[] {

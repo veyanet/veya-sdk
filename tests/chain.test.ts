@@ -31,7 +31,8 @@ describe("Robinhood Chain defaults", () => {
     expect(ROBINHOOD_TESTNET.explorerUrl).toContain("explorer.testnet.chain.robinhood.com");
     expect(ROBINHOOD_TESTNET.faucetUrl).toBe("https://faucet.testnet.chain.robinhood.com/");
     expect(ROBINHOOD_TESTNET.contractAddress).toBe("0x1a1Dc3c55550FCE9F70ef6cDEeF967c0b72a5d84");
-    expect(VEYA_CONTRACT_ADDRESS).toBe(ROBINHOOD_TESTNET.contractAddress);
+    expect(VEYA_CONTRACT_ADDRESS).toBe(ROBINHOOD_MAINNET.contractAddress);
+    expect(VEYA_CONTRACT_ADDRESS).not.toBe(ROBINHOOD_TESTNET.contractAddress);
     expect(isRobinhoodTestnet(46630)).toBe(true);
     expect(isRobinhoodTestnet(1)).toBe(false);
   });
