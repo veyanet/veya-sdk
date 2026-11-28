@@ -14,7 +14,11 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function randomUuidBytes(): Uint8Array {
-  return crypto.getRandomValues(new Uint8Array(16));
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  // RFC 4122 version 4 and variant bits, so uuidBytesToString() output passes uuidStringToBytes() again.
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  return b;
 }
 
 export function uuidStringToBytes(uuid: string): Uint8Array {
