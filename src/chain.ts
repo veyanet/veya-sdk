@@ -164,5 +164,8 @@ export async function pingRpc(rpcUrl: string): Promise<{ chainId: bigint; blockN
       rpcUrl,
       cause: err instanceof Error ? err.message : String(err),
     });
+  } finally {
+    // A down RPC otherwise leaves ethers retrying network detection forever, so the process never exits.
+    provider.destroy();
   }
 }
