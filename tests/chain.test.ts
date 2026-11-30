@@ -187,3 +187,19 @@ describe("Robinhood Chain defaults", () => {
     expect(names.has("storeCommitment")).toBe(true);
   });
 });
+
+describe("1.3.0 RC fixes", () => {
+  it("randomUuidBytes is an RFC 4122 v4 id that round-trips through the string helpers", async () => {
+    const { randomUuidBytes, uuidBytesToString, uuidStringToBytes } = await import("../src/index.js");
+    for (let i = 0; i < 50; i++) {
+      const b = randomUuidBytes();
+      const s = uuidBytesToString(b);
+      expect(s[14]).toBe("4");
+      expect(Array.from(uuidStringToBytes(s))).toEqual(Array.from(b));
+    }
+  });
+  it("pingRpc on a dead RPC rejects and lets the process exit", async () => {
+    const { pingRpc } = await import("../src/index.js");
+    await expect(pingRpc("http://127.0.0.1:1")).rejects.toMatchObject({ code: "RPC_UNREACHABLE" });
+  });
+});
