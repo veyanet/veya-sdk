@@ -36,6 +36,41 @@ describe("VeyaAgentControl", () => {
     expect(calls[0].headers.authorization).toBe("Bearer veya_dev_x");
   });
 
+  it("grants with MetaMask Advanced Permissions: prepare → wallet_requestExecutionPermissions → submit (not the legacy 410 route)", async () => {
+    const params = [{ chainId: "0x1237", to: "0x00000000000000000000000000000000000000dd", permission: { type: "native-token-periodic", data: {} }, rules: [] }];
+    const { f, calls } = fakeApi({
+      "POST /v1/permissions/erc7715/prepare": () => [200, { grant: { id: "g7", status: "requested" }, method: "wallet_requestExecutionPermissions", params, enforcement: { dailyLimit: "onchain" }, receiptId: "r7" }],
+      "POST /v1/permissions/grants/g7/erc7715": () => [200, { grant: { id: "g7", status: "active" }, replay: false }],
+      "POST /v1/permissions/grants": () => [410, { error: "off", code: "LEGACY_GRANT_OFF" }],
+    });
+    const v = new VeyaAgentControl({ baseUrl: "https://api.test", apiKey: "k", fetch: f });
+    let asked: { method: string; params?: unknown[] } | null = null;
+    const wallet = { request: async (a: { method: string; params?: unknown[] }) => { asked = a; return [{ context: "0xctx", chainId: "0x1237" }]; } };
+    const out = await v.permissions.grantWithMetaMask({ agentId: "bot", periodAmount: "1000", periodSec: 86400, targets: ["0x00000000000000000000000000000000000000aa"], expiresAt: 2_000_000_000 }, wallet);
+    expect(asked).toEqual({ method: "wallet_requestExecutionPermissions", params });
+    expect(out).toEqual({ grant: { id: "g7", status: "active" }, receiptId: "r7" });
+    expect(calls.map((c) => `${c.method} ${c.url.replace("https://api.test", "")}`)).toEqual(["POST /v1/permissions/erc7715/prepare", "POST /v1/permissions/grants/g7/erc7715"]);
+    expect((calls[0].body as { asset: string }).asset).toBe("native");
+    expect(calls[1].body).toEqual({ response: [{ context: "0xctx", chainId: "0x1237" }] });
+  });
+
+  it("grants with a capped token allowance: prepare → wallet sends approve → confirm", async () => {
+    const atx = { from: "0x00000000000000000000000000000000000000ee", to: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", data: "0x095ea7b3", value: "0x0", chainId: 4663 };
+    const { f, calls } = fakeApi({
+      "POST /v1/permissions/allowance": () => [200, { grant: { id: "ga", status: "requested" }, token: { address: atx.to, symbol: "USDG", decimals: 6 }, tx: atx, tradeoffs: [], receiptId: "ra" }],
+      "POST /v1/permissions/grants/ga/allowance/confirm": () => [200, { grant: { id: "ga", status: "active" }, replay: false }],
+    });
+    const v = new VeyaAgentControl({ baseUrl: "https://api.test", apiKey: "k", fetch: f });
+    let sent: { to: string; data: string; value: bigint } | null = null;
+    const out = await v.permissions.grantWithAllowance(
+      { agentId: "bot", dailyAmount: "1000000", totalCap: "5000000", targets: ["0x00000000000000000000000000000000000000aa"], expiresAt: 2_000_000_000 },
+      { sendTransaction: async (t) => { sent = t; return "0x" + "ab".repeat(32); } },
+    );
+    expect(sent).toEqual({ to: atx.to, data: atx.data, value: 0n });
+    expect(out.grant.status).toBe("active");
+    expect(calls[1].body).toEqual({ txHash: "0x" + "ab".repeat(32) });
+  });
+
   it("spend and run always send an Idempotency-Key", async () => {
     const { f, calls } = fakeApi({
       "POST /v1/permissions/grants/g1/spend": () => [402, { error: "over the limit", code: "OVER_CAP", receiptId: "r9" }],

@@ -117,6 +117,50 @@ export interface TxSender {
   sendTransaction(tx: { to: string; data: string; value: bigint }): Promise<string>;
 }
 
+/** Request for a MetaMask Advanced Permission (ERC-7715). Same fields as GrantRequest; the asset is always native. */
+export interface MetaMaskPermissionRequest extends Omit<GrantRequest, "asset"> {
+  asset?: "native";
+  /** Rule types the wallet reported (wallet_getSupportedExecutionPermissions). "payee" puts the payee list on chain. */
+  supportedRuleTypes?: string[];
+}
+
+/** What the user's wallet must be asked for: `provider.request({ method, params })`. */
+export interface MetaMaskPermissionPrepared {
+  grant: Grant;
+  method: "wallet_requestExecutionPermissions";
+  params: unknown[];
+  enforcement: Record<string, string>;
+  receiptId: string;
+}
+
+/** Capped token approve (any wallet). The token enforces the total; Veya enforces the daily limit, payees, end date and uses. */
+export interface AllowanceRequest {
+  agentId: string;
+  label?: string;
+  /** Daily limit in token base units (USDG has 6 decimals), decimal string. */
+  dailyAmount: string;
+  /** Total the wallet approves, token base units, decimal string. */
+  totalCap: string;
+  targets: string[];
+  /** Unix seconds. */
+  expiresAt: number;
+  maxUses?: number;
+}
+
+export interface AllowancePrepared {
+  grant: Grant;
+  token: { address: string; symbol: string; decimals: number };
+  /** The approve transaction the user's wallet must send. */
+  tx: WalletTx;
+  tradeoffs: string[];
+  receiptId: string;
+}
+
+/** Minimal EIP-1193 provider (MetaMask's window.ethereum and most wallet SDKs). */
+export interface Eip1193Provider {
+  request(args: { method: string; params?: unknown[] }): Promise<unknown>;
+}
+
 // ------------------------------------------------------------------ transport
 
 class Transport {
@@ -193,20 +237,54 @@ export class VeyaPermissions {
   async get(id: string): Promise<{ grant: Grant; onchain: { read: boolean; disabled?: boolean; availableThisPeriod?: string }; spends: unknown[]; receipts: ActivityReceipt[] }> {
     return this.t.request(`/v1/permissions/grants/${seg(id)}`);
   }
-  /** Step 1: Veya builds the permission. Returns EIP-712 typed data for the USER's wallet to sign. Nothing is live yet. */
+  /**
+   * Legacy typed-sign grant. Switched off on the hosted API (HTTP 410, code LEGACY_GRANT_OFF) because wallets such as
+   * MetaMask refuse to sign a raw delegation from a website. Use prepareMetaMask() or prepareAllowance().
+   * @deprecated
+   */
   async request(req: GrantRequest): Promise<{ grant: Grant; typedData: TypedDataPayload; receiptId: string }> {
     return this.t.request("/v1/permissions/grants", { method: "POST", body: req });
   }
-  /** Step 2: the wallet's signature over that typed data. The permission becomes active. */
+  /** Legacy step 2 for request(). @deprecated Off on the hosted API (410 LEGACY_GRANT_OFF). */
   async submitSignature(id: string, signature: string): Promise<{ grant: Grant; replay: boolean; accountReady: boolean | null }> {
     return this.t.request(`/v1/permissions/grants/${seg(id)}/signature`, { method: "POST", body: { signature } });
   }
-  /** Request + sign + submit in one call, with a signer the user controls. */
+  /** Legacy request + sign + submit. @deprecated Off on the hosted API (410 LEGACY_GRANT_OFF); use grantWithMetaMask() or grantWithAllowance(). */
   async grantWithSigner(req: GrantRequest, signer: TypedDataSigner): Promise<{ grant: Grant; receiptId: string }> {
     const { grant, typedData, receiptId } = await this.request(req);
     const signature = await signer.signTypedData(typedData);
     const done = await this.submitSignature(grant.id, signature);
     return { grant: done.grant, receiptId };
+  }
+  /** Step 1 (MetaMask Advanced Permissions): Veya records the request and returns the exact wallet_requestExecutionPermissions params. Nothing is signed or spent. */
+  async prepareMetaMask(req: MetaMaskPermissionRequest): Promise<MetaMaskPermissionPrepared> {
+    return this.t.request("/v1/permissions/erc7715/prepare", { method: "POST", body: { ...req, asset: "native" } });
+  }
+  /** Step 2: the wallet's wallet_requestExecutionPermissions result. Veya checks it against the request and the permission becomes active. */
+  async submitMetaMask(id: string, response: unknown): Promise<{ grant: Grant; replay: boolean; accountReady?: boolean | null }> {
+    return this.t.request(`/v1/permissions/grants/${seg(id)}/erc7715`, { method: "POST", body: { response } });
+  }
+  /** Prepare, ask the user's wallet (it shows the limit in its own screen), then submit. */
+  async grantWithMetaMask(req: MetaMaskPermissionRequest, provider: Eip1193Provider): Promise<{ grant: Grant; receiptId: string }> {
+    const prep = await this.prepareMetaMask(req);
+    const response = await provider.request({ method: prep.method, params: prep.params });
+    const done = await this.submitMetaMask(prep.grant.id, response);
+    return { grant: done.grant, receiptId: prep.receiptId };
+  }
+  /** Step 1 (any wallet): returns ONE approve(spender, totalCap) transaction for the user's wallet. */
+  async prepareAllowance(req: AllowanceRequest): Promise<AllowancePrepared> {
+    return this.t.request("/v1/permissions/allowance", { method: "POST", body: req });
+  }
+  /** Step 2: Veya reads the allowance on chain; the permission goes live only when the approved total is there. */
+  async confirmAllowance(id: string, txHash?: string): Promise<{ grant: Grant; replay: boolean }> {
+    return this.t.request(`/v1/permissions/grants/${seg(id)}/allowance/confirm`, { method: "POST", body: txHash ? { txHash } : {} });
+  }
+  /** Prepare, the user's wallet sends the approve, then confirm on chain. */
+  async grantWithAllowance(req: AllowanceRequest, wallet: TxSender): Promise<{ grant: Grant; receiptId: string; txHash: string }> {
+    const prep = await this.prepareAllowance(req);
+    const txHash = await wallet.sendTransaction(toTx(prep.tx));
+    const done = await this.confirmAllowance(prep.grant.id, txHash);
+    return { grant: done.grant, receiptId: prep.receiptId, txHash };
   }
   /** Pays `amount` wei to an allowed `target` under the permission. Refused (with a receipt) if over the limit, paused or revoked. */
   async spend(id: string, input: { target: string; amount: string; callData?: string }, idempotencyKey = newIdempotencyKey("spend")): Promise<Record<string, unknown>> {

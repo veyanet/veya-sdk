@@ -103,6 +103,11 @@ export type {
   OnChainEvidence,
   ActivityReceipt,
   TaskQuote,
+  MetaMaskPermissionRequest,
+  MetaMaskPermissionPrepared,
+  AllowanceRequest,
+  AllowancePrepared,
+  Eip1193Provider,
 } from "./client/agentControl.js";
 export type { ParsedVeyaProof } from "./client/receipts.js";
 export * from "./program/instructions.js";
