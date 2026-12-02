@@ -10,6 +10,9 @@ This package settles on Robinhood Chain through `Veya.sol`, a protocol contract 
 
 ## [Unreleased]
 
+### Changed
+- Wallet permissions follow the API's new grant routes: `prepareMetaMask` / `submitMetaMask` / `grantWithMetaMask(req, provider)` (MetaMask Advanced Permissions, `wallet_requestExecutionPermissions`) and `prepareAllowance` / `confirmAllowance` / `grantWithAllowance(req, wallet)` (capped token approve, any wallet). `request`, `submitSignature` and `grantWithSigner` are deprecated: the hosted API answers `410 LEGACY_GRANT_OFF` for them.
+
 ### Added
 - `VeyaAgentControl` with `permissions`, `tasks` and `activity` clients for the VEYA API: wallet permissions (request, sign with your own wallet, spend, pause/resume, revoke, emergency stop with one batch revoke transaction), priced tasks (quote, approve with your wallet, run, cancel), and the receipts timeline with `evidence: "on_chain" | "recorded_by_veya"`. Helpers take a signer you control; the SDK never asks for a private key. Docs: `docs/sdk/agent-control.md`.
 - `isOnChain(receipt)`: true only when a transaction backs the receipt.

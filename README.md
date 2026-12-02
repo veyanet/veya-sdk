@@ -338,11 +338,12 @@ import { VeyaAgentControl } from "@veyanet/sdk";
 
 const veya = new VeyaAgentControl({ apiKey: process.env.VEYA_API_KEY! });
 
-// 1. Permission: Veya builds it, YOUR wallet signs it (EIP-712). Limits are enforced by Robinhood Chain contracts.
-const { grant } = await veya.permissions.grantWithSigner(
-  { agentId: "research-bot", asset: "native", periodAmount: "200000000000000", periodSec: 86_400,
+// 1. Permission: Veya prepares it, YOUR wallet approves it (MetaMask Advanced Permissions, MetaMask 13.23+).
+//    The daily limit and end date are enforced on Robinhood Chain. Other wallets: grantWithAllowance(req, wallet).
+const { grant } = await veya.permissions.grantWithMetaMask(
+  { agentId: "research-bot", periodAmount: "200000000000000", periodSec: 86_400,
     targets: [payee], expiresAt: Math.floor(Date.now() / 1000) + 30 * 86_400, maxUses: 10 },
-  { signTypedData: (t) => walletClient.signTypedData({ ...t, account }) }, // viem; any signer works
+  window.ethereum, // any EIP-1193 provider
 );
 
 // 2. Task: exact price first, your wallet approves, then it runs. Charges at most the quote.

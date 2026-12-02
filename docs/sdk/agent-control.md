@@ -22,7 +22,9 @@ Veya never receives a private key. Helpers that need a signature take a signer y
 - `config()` and `account()`: network, contracts, and whether this wallet is ready.
 - `confirmWalletUpgrade(txHash?)`: call after your wallet sent the upgrade. Veya checks the chain, then writes a receipt.
 - `list()` and `get(id)`: `get` includes the on-chain status, spends and receipts.
-- `request(req)`, then `submitSignature(id, sig)`; or `grantWithSigner(req, signer)` for both.
+- MetaMask Advanced Permissions: `prepareMetaMask(req)`, then `submitMetaMask(id, walletResponse)`; or `grantWithMetaMask(req, provider)` for both.
+- Any wallet (capped token approve): `prepareAllowance(req)`, then `confirmAllowance(id, txHash)`; or `grantWithAllowance(req, wallet)`.
+- `request` / `submitSignature` / `grantWithSigner` are deprecated: the hosted API answers `410 LEGACY_GRANT_OFF`.
 - `spend(id, { target, amount, callData? }, idempotencyKey?)`
 - `pause(id)` and `resume(id)`
 - `revoke(id)`, then `confirmRevoke(id, txHash?)`; or `revokeWithWallet(id, wallet)` for both.
