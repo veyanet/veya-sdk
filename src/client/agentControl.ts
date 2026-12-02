@@ -71,6 +71,10 @@ export interface EmergencyStopResult {
   txKind: "none" | "single" | "batch" | "per_permission";
   tx: WalletTx | null;
   perPermission: { grantId: string; tx: WalletTx }[];
+  /** USDG and other token allowances: one approve(spender, 0) per token. Empty when there are none. */
+  allowanceTxs?: { grantIds: string[]; tx: WalletTx }[];
+  /** Grants that `tx` or `perPermission` revoke (wallet delegations, not token allowances). */
+  delegationGrantIds?: string[];
   receiptId: string;
   note: string;
 }
@@ -324,11 +328,27 @@ export class VeyaPermissions {
   async stopEverything(wallet: TxSender, agentId?: string): Promise<{ stop: EmergencyStopResult; txHashes: string[]; allRevoked: boolean }> {
     const stop = await this.emergencyStop(agentId);
     const txHashes: string[] = [];
-    if (stop.tx) txHashes.push(await wallet.sendTransaction(toTx(stop.tx)));
-    for (const p of stop.perPermission ?? []) txHashes.push(await wallet.sendTransaction(toTx(p.tx)));
     if (stop.paused.length === 0) return { stop, txHashes, allRevoked: true };
-    const conf = await this.confirmRevokeMany(stop.paused, txHashes[txHashes.length - 1]);
-    return { stop, txHashes, allRevoked: conf.allRevoked };
+    let all = true;
+    // Wallet delegations: one disable (or one batch) for all of them, or one transaction each.
+    const delegationIds = stop.delegationGrantIds ?? stop.paused;
+    if (stop.tx && delegationIds.length) {
+      const hash = await wallet.sendTransaction(toTx(stop.tx));
+      txHashes.push(hash);
+      all = (await this.confirmRevokeMany(delegationIds, hash)).allRevoked && all;
+    }
+    for (const p of stop.perPermission ?? []) {
+      const hash = await wallet.sendTransaction(toTx(p.tx));
+      txHashes.push(hash);
+      all = (await this.confirmRevoke(p.grantId, hash)).revokedOnChain && all;
+    }
+    // Token allowances end with approve(spender, 0).
+    for (const a of stop.allowanceTxs ?? []) {
+      const hash = await wallet.sendTransaction(toTx(a.tx));
+      txHashes.push(hash);
+      all = (await this.confirmRevokeMany(a.grantIds, hash)).allRevoked && all;
+    }
+    return { stop, txHashes, allRevoked: all };
   }
 }
 

@@ -111,6 +111,23 @@ describe("VeyaAgentControl", () => {
     expect(calls[1].body).toEqual({ grantIds: ["g1", "g2"], txHash: "0x" + "11".repeat(32) });
   });
 
+  it("stopEverything also sets each token allowance to 0 and confirms it", async () => {
+    const atx = { to: "0x00000000000000000000000000000000000000ee", data: "0x095ea7b3", value: "0x0", chainId: 4663 };
+    const { f, calls } = fakeApi({
+      "POST /v1/permissions/emergency-stop": () => [200, { scope: "all_agents", paused: ["g1", "a1"], closedUnsigned: 0, declinedTasks: 0, txKind: "single", tx, perPermission: [], allowanceTxs: [{ grantIds: ["a1"], tx: atx }], delegationGrantIds: ["g1"], receiptId: "r", note: "" }],
+      "POST /v1/permissions/revoke/confirm": (c) => [200, { results: [], allRevoked: (c.body as { grantIds: string[] }).grantIds.length === 1 }],
+    });
+    const v = new VeyaAgentControl({ baseUrl: "https://api.test", apiKey: "k", fetch: f });
+    const sent: { to: string }[] = [];
+    let n = 0;
+    const out = await v.permissions.stopEverything({ sendTransaction: async (t) => { sent.push(t); n++; return "0x" + String(n).repeat(64); } });
+    expect(sent.map((t) => t.to)).toEqual([tx.to, atx.to]);
+    expect(out.txHashes).toHaveLength(2);
+    expect(out.allRevoked).toBe(true);
+    expect(calls[1].body).toEqual({ grantIds: ["g1"], txHash: "0x" + "1".repeat(64) });
+    expect(calls[2].body).toEqual({ grantIds: ["a1"], txHash: "0x" + "2".repeat(64) });
+  });
+
   it("activity receipts paginate and isOnChain needs a real tx", async () => {
     const { f, calls } = fakeApi({
       "GET /v1/activity/receipts?limit=20&before=c1&kind=permission": () => [200, { receipts: [], nextBefore: null }],
