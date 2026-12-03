@@ -3,8 +3,8 @@
  *
  * Ciphertext stays off-chain. The chain stores `blake3_commitment` via
  * storeSealedState when the operator asks for data availability. `verified`
- * is the node's own ML-DSA check over the execution hash — callers who need
- * independent verification should run pq.verifyPQ with the node pubkey.
+ * is the node's own ML-DSA check over the execution hash - callers who need
+ * a separate verification should run pq.verifyPQ with the node pubkey.
  */
 
 export type SealedPayload = {
@@ -32,7 +32,7 @@ export function isSealedPayload(value: unknown): value is SealedPayload {
 
 export function requireVerifiedSeal(result: SealedExecResult): SealedExecResult {
   if (!result.verified) {
-    throw new Error("sealed-node reported verified=false — ciphertext or signature failed");
+    throw new Error("sealed-node reported verified=false - ciphertext or signature failed");
   }
   if (!/^[0-9a-f]{64}$/i.test(result.output_blake3_hash)) {
     throw new Error("sealed-node output_blake3_hash is not 32-byte hex");

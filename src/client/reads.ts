@@ -129,7 +129,7 @@ export async function verifyCommitmentOnChain(
   if ((receipt.to ?? "").toLowerCase() !== contractAddress.toLowerCase()) {
     throw new VeyaSdkError(
       "CHAIN_MISMATCH",
-      "transaction did not target Veya.sol — not a VEYA proof",
+      "transaction did not target Veya.sol - not a VEYA proof",
       { to: receipt.to, expected: contractAddress, txHash },
     );
   }

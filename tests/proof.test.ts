@@ -28,7 +28,7 @@ describe("canonical proof input", () => {
       verifyTransaction: async () => {
         throw new VeyaSdkError(
           "CHAIN_MISMATCH",
-          "transaction did not target Veya.sol — not a VEYA proof",
+          "transaction did not target Veya.sol - not a VEYA proof",
         );
       },
     };
@@ -45,7 +45,7 @@ describe("canonical proof input", () => {
       explorerUrl: `https://explorer.testnet.chain.robinhood.com/tx/${txHash}`,
       event: null,
       blockNumber: null,
-      refusal: "transaction did not target Veya.sol — not a VEYA proof",
+      refusal: "transaction did not target Veya.sol - not a VEYA proof",
     });
   });
 

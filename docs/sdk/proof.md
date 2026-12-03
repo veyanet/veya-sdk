@@ -157,7 +157,7 @@ A hash with no VEYA log exits non-zero:
 }
 ```
 
-A receipt that exists and called a different contract returns this same object. `ok` is false, `mode` is `refused`, `anchored` is false, and `txHash` and `explorerUrl` are filled. `refusal` is `transaction did not target Veya.sol — not a VEYA proof`.
+A receipt that exists and called a different contract returns this same object. `ok` is false, `mode` is `refused`, `anchored` is false, and `txHash` and `explorerUrl` are filled. `refusal` is `transaction did not target Veya.sol - not a VEYA proof`.
 
 `--anchor` with no payer key exits non-zero and does not send a transaction:
 

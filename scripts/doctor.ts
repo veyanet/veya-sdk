@@ -1,5 +1,5 @@
 /**
- * Operator doctor — verify SDK settings the way a user would.
+ * Operator doctor - verify SDK settings the way a user would.
  *
  *   npx tsx scripts/doctor.ts
  *

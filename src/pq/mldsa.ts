@@ -1,5 +1,5 @@
 /**
- * ML-DSA-44 — NIST FIPS 204 (Dilithium2 class).
+ * ML-DSA-44 - NIST FIPS 204 (Dilithium2 class).
  *
  * Matches Rust `pqcrypto-dilithium` dilithium2 used by validator-node and
  * sealed-node. Signatures are kilobytes; Veya.sol stores BLAKE3 of the

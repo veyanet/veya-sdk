@@ -1,5 +1,5 @@
 /**
- * Live RPC probe — fetch a known Veya.sol commitment transaction and parse logs.
+ * Live RPC probe - fetch a known Veya.sol commitment transaction and parse logs.
  *
  *   npx tsx scripts/live-rpc.ts [txHash]
  */

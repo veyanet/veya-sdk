@@ -22,7 +22,7 @@ function normalizeSealedResponse(body: Record<string, unknown>): SealedExecResul
   }
   if (isSealedExecResult(body)) return body;
 
-  // Legacy flat node response (deprecated — current sealed-node wraps under `result`)
+  // Legacy flat node response (deprecated - current sealed-node wraps under `result`)
   if (typeof body.blake3_execution_hash === "string") {
     return {
       output_blake3_hash: body.blake3_execution_hash,

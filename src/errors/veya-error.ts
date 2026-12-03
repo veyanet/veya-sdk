@@ -163,7 +163,7 @@ export function fromAnchorRevert(err: unknown, network: "testnet" | "mainnet" = 
   if (mapped === "COMMITMENT_EXISTS") {
     return new VeyaSdkError(
       mapped,
-      "Commitment already anchored on Veya.sol — the same 32-byte digest cannot be stored twice",
+      "Commitment already anchored on Veya.sol - the same 32-byte digest cannot be stored twice",
       { selector, data },
     );
   }

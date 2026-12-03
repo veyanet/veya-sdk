@@ -17,7 +17,7 @@ import {
 } from "./reads.js";
 
 /**
- * High-level VEYA SDK client — local PQ crypto, Robinhood Chain anchoring, consensus, sealed exec.
+ * High-level VEYA SDK client - local PQ crypto, Robinhood Chain anchoring, consensus, sealed exec.
  *
  * Construct without a private key for hashing / consensus / sealed-node calls.
  * Pass payerPrivateKey (or VEYA_DEPLOYER_PRIVATE_KEY) to enable EvmAnchor writes.

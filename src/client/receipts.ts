@@ -3,7 +3,7 @@
  *
  * The hosted verify page and SDK callers both need the 32-byte commitment
  * without trusting the UI. Only events from the configured contract address
- * are accepted — a receipt that called a different `to` is not a VEYA proof.
+ * are accepted - a receipt that called a different `to` is not a VEYA proof.
  */
 
 import { ethers } from "ethers";
@@ -104,7 +104,7 @@ export async function parseProofFromTransaction(
   if ((receipt.to ?? "").toLowerCase() !== contractAddress.toLowerCase()) {
     throw new VeyaSdkError(
       "CHAIN_MISMATCH",
-      "transaction did not target Veya.sol — not a VEYA proof",
+      "transaction did not target Veya.sol - not a VEYA proof",
       { to: receipt.to, expected: contractAddress, txHash },
     );
   }

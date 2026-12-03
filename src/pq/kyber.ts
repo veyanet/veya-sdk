@@ -1,5 +1,5 @@
 /**
- * Kyber-768 (ML-KEM-768) — NIST FIPS 203.
+ * Kyber-768 (ML-KEM-768) - NIST FIPS 203.
  *
  * Used for agent-to-agent session transport. Shared secrets never go on
  * Robinhood Chain. Encapsulation targets the local node's Kyber public key

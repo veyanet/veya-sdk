@@ -1,5 +1,5 @@
 /**
- * Policy Agent — governance gate for treasury / high-risk agent actions.
+ * Policy Agent - governance gate for treasury / high-risk agent actions.
  * Amounts are wei on Robinhood Chain (EVM). This is an off-chain pre-check;
  * on-chain caps still live in Veya.sol initSpendingLimit / recordSpend.
  */

@@ -3,7 +3,7 @@
  *
  * Shared secrets never go on Robinhood Chain. Session IDs are BLAKE3 of the
  * agent pair plus a timestamp. The encapsulating public key is this process's
- * node key — operators who need durable identity should persist that key
+ * node key - operators who need durable identity should persist that key
  * outside this Map (it is process-local by design).
  */
 

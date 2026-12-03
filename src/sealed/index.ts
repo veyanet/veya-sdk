@@ -6,7 +6,7 @@
  * VeyaClient.protectedExecute so a 200 with verified=false cannot look
  * like a successful protected run.
  *
- * Default origin is http://127.0.0.1:7800 — the same value resolveConfig
+ * Default origin is http://127.0.0.1:7800 - the same value resolveConfig
  * uses when VEYA_SEALED_NODE_URL is unset. Operators who bind sealed-node
  * elsewhere must pass sealedNodeUrl explicitly.
  */

@@ -3,7 +3,7 @@
  *
  * The hosted API stores UUID strings. The contract stores 16 raw bytes.
  * RFC-4122 hyphenated form and 32-char hex both parse. Random UUIDs for
- * SDK-only flows come from `crypto.getRandomValues` — not from a clock
+ * SDK-only flows come from `crypto.getRandomValues` - not from a clock
  * that an operator could collide across machines.
  */
 

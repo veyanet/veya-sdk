@@ -1,7 +1,7 @@
 /**
  * Robinhood Chain defaults for the VEYA SDK.
  *
- * Settlement is EVM. The protocol contract is Veya.sol — it
+ * Settlement is EVM. The protocol contract is Veya.sol - it
  * stores environment / agent / commitment state. It is not an ERC-20.
  */
 

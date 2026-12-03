@@ -1,5 +1,5 @@
 /**
- * BLAKE3-256 commitment hashing — used for all VEYA digests that land on
+ * BLAKE3-256 commitment hashing - used for all VEYA digests that land on
  * Veya.sol as bytes32. Browser Use-mode content proofs on the hosted API
  * stay SHA-256 on purpose so a human can preview a hash without WASM PQ;
  * SDK and validator paths are BLAKE3 only.
@@ -26,10 +26,10 @@ export function normalizeBlake3Hex(value: string): string {
 
 export async function hashBlake3(data: Uint8Array | string): Promise<string> {
   if (typeof data === "string" && data.length === 0) {
-    throw new VeyaSdkError("INVALID_HEX", "hashBlake3 refuses empty string — hash an explicit payload");
+    throw new VeyaSdkError("INVALID_HEX", "hashBlake3 refuses empty string - hash an explicit payload");
   }
   if (data instanceof Uint8Array && data.length === 0) {
-    throw new VeyaSdkError("INVALID_HEX", "hashBlake3 refuses empty bytes — hash an explicit payload");
+    throw new VeyaSdkError("INVALID_HEX", "hashBlake3 refuses empty bytes - hash an explicit payload");
   }
   const hasher = await createBLAKE3();
   hasher.init();

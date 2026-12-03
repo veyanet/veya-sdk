@@ -6,7 +6,7 @@ import { VeyaSdkError, fromAnchorRevert, noFundsMessage } from "../errors/veya-e
 import * as pq from "../pq/index.js";
 
 /**
- * EVM anchoring client — submits real Robinhood Chain transactions to Veya.sol.
+ * EVM anchoring client - submits real Robinhood Chain transactions to Veya.sol.
  *
  * Requires a funded payer key. The constructor does not send a transaction;
  * the first write verifies that the RPC chain id matches the configured
@@ -37,7 +37,7 @@ export class EvmAnchor {
     this.chainId = resolved.chainId;
     this.explorerUrl = resolved.explorerUrl;
     this.contractAddress = resolved.contractAddress;
-    // Do not pin staticNetwork — getNetwork() must query eth_chainId so a
+    // Do not pin staticNetwork - getNetwork() must query eth_chainId so a
     // mis-pointed RPC cannot pretend to be Robinhood Chain.
     // cacheTimeout -1: ethers otherwise reuses a 250 ms old eth_getTransactionCount, so a second write
     // sent right after the first one is mined (Robinhood Chain blocks are fast) reuses the same nonce.

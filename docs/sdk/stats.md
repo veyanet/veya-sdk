@@ -76,7 +76,7 @@ curl -s "https://api.veyanet.tech/v1/stats?network=testnet"
 METRIC   payments under wallet permissions: <totals.payments.count.value> (<totals.payments.volumeEth.value> ETH)
 AS OF    <asOf, converted to IST>
 NETWORK  <network.label> (<network.chainId>); say "test ETH" on testnet
-SOURCE   on_chain — each payment has a tx hash; GET /v1/stats?network=<network.name>
+SOURCE   on_chain - each payment has a tx hash; GET /v1/stats?network=<network.name>
 CAVEAT   team/test wallets left out (notCounted.excludedTeamTest); wallets ≠ people
 ```
 

@@ -1,5 +1,5 @@
 /**
- * SDK configuration — Robinhood Chain RPC, Veya.sol address, payer key, local nodes.
+ * SDK configuration - Robinhood Chain RPC, Veya.sol address, payer key, local nodes.
  *
  * Resolution order: constructor options → process.env → ROBINHOOD_MAINNET defaults (ROBINHOOD_TESTNET only when network is "testnet").
  * Cryptographic modules (pq, memory, coordination) do not need RPC. Only

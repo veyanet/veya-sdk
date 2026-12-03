@@ -2,7 +2,7 @@
  * Integrity-protected local memory with spend-once nullifiers.
  *
  * Content is hashed with BLAKE3 on write and re-hashed on read. A mismatch
- * is MEMORY_INTEGRITY — the file was edited outside the SDK. Nullify is
+ * is MEMORY_INTEGRITY - the file was edited outside the SDK. Nullify is
  * local; call EvmAnchor.flagMemoryNullifier if the operator also needs an
  * on-chain audit bit.
  */
