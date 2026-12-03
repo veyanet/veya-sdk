@@ -5,3 +5,6 @@ dist
 
 .npmrc
 .secrets/
+.env
+.env.*
+!.env.example
