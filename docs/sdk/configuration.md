@@ -432,7 +432,7 @@ import artifact from "./Veya.json" with { type: "json" };
 export const VEYA_ABI = artifact.abi as InterfaceAbi;
 export const VEYA_BYTECODE = artifact.bytecode as string;
 export const VEYA_CONTRACT_ADDRESS =
-  "0x1a1Dc3c55550FCE9F70ef6cDEeF967c0b72a5d84";
+  "0x87dC582eEA544A434a5C1e30Ca3d12c1e548a674"; // Veya.sol on Robinhood Chain mainnet (4663)
 ```
 
 The ABI is vendored into this package as `src/abi/Veya.json`. Keep that JSON in lockstep with the deployed `Veya.sol` bytecode. Because there is no separate program package, changing the contract without regenerating this JSON will produce ethers encoding that does not match the deployed bytecode.

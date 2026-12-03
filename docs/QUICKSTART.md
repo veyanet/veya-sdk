@@ -362,7 +362,7 @@ Override only when you mean to:
 ```ts
 new VeyaClient({
   rpcUrl: process.env.ROBINHOOD_MAINNET_RPC_URL,
-  contractAddress: process.env.VEYA_CONTRACT_ADDRESS,
+  contractAddress: process.env.VEYA_MAINNET_CONTRACT_ADDRESS,
   chainId: Number(process.env.ROBINHOOD_MAINNET_CHAIN_ID ?? ROBINHOOD_MAINNET.chainId),
   validatorNodes: [
     "<validator-1-url>",
@@ -468,13 +468,13 @@ After anchoring, verification is off-chain. The chain stores bytes; cryptographi
 
 ```ts
 import { ethers } from "ethers";
-import { ROBINHOOD_MAINNET, VEYA_ABI, VEYA_CONTRACT_ADDRESS } from "@veyanet/sdk";
+import { ROBINHOOD_MAINNET, VEYA_ABI } from "@veyanet/sdk";
 
 const provider = new ethers.JsonRpcProvider(ROBINHOOD_MAINNET.rpcUrl);
-const txHash = "0x4314faefee6f1c635f91dd075384d4816e10abd84b9bb88e3328b51e630e395d";
+const txHash = "0x7e5c99259b32efd8d7a02e445b942fab6ea586badf4bea6761a31d11b139e0d6"; // a mainnet storeCommitment
 const receipt = await provider.getTransactionReceipt(txHash);
 
-if (receipt?.to?.toLowerCase() !== VEYA_CONTRACT_ADDRESS.toLowerCase()) {
+if (receipt?.to?.toLowerCase() !== ROBINHOOD_MAINNET.contractAddress.toLowerCase()) {
   throw new Error("receipt is not a Veya.sol write");
 }
 
@@ -573,10 +573,10 @@ sequenceDiagram
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `ROBINHOOD_RPC_URL` | public testnet RPC (Testnet only) | JSON-RPC |
+| `ROBINHOOD_MAINNET_RPC_URL` | public Robinhood Chain RPC | JSON-RPC |
 | `ROBINHOOD_MAINNET_CHAIN_ID` | Mainnet profile (optional override) | Must match `eth_chainId` |
-| `ROBINHOOD_EXPLORER_URL` | testnet explorer origin | Link helper |
-| `VEYA_CONTRACT_ADDRESS` | `0x1a1Dc3c55550FCE9F70ef6cDEeF967c0b72a5d84` | Protocol contract |
+| `ROBINHOOD_MAINNET_EXPLORER_URL` | Robinhood Chain explorer origin | Link helper |
+| `VEYA_MAINNET_CONTRACT_ADDRESS` | `0x87dC582eEA544A434a5C1e30Ca3d12c1e548a674` | Protocol contract |
 | `VEYA_DEPLOYER_PRIVATE_KEY` |: | Hex key; never commit |
 | `VEYA_VALIDATOR_NODES` | three validator URLs | Comma-separated origins |
 | `VEYA_SEALED_NODE_URL` | `<sealed-node-url>` | Sealed execution |

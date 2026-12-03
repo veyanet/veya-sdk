@@ -225,19 +225,18 @@ Before cryptography, reject garbage.
 import { ethers } from "ethers";
 import {
   ROBINHOOD_MAINNET,
-  VEYA_CONTRACT_ADDRESS,
-  isRobinhoodTestnet,
+  isRobinhoodMainnet,
 } from "@veyanet/sdk";
 
 const provider = new ethers.JsonRpcProvider(ROBINHOOD_MAINNET.rpcUrl);
 const network = await provider.getNetwork();
-if (!isRobinhoodTestnet(network.chainId)) {
-  throw new Error(`not Robinhood testnet: chain ${network.chainId}`);
+if (!isRobinhoodMainnet(network.chainId)) {
+  throw new Error(`not Robinhood Chain: chain ${network.chainId}`);
 }
 
 function assertVeyaReceipt(receipt: ethers.TransactionReceipt) {
   if (receipt.status !== 1) throw new Error("tx reverted");
-  if (receipt.to?.toLowerCase() !== VEYA_CONTRACT_ADDRESS.toLowerCase()) {
+  if (receipt.to?.toLowerCase() !== ROBINHOOD_MAINNET.contractAddress.toLowerCase()) {
     throw new Error("not a Veya.sol write");
   }
 }
@@ -522,10 +521,10 @@ Wire `local` to the on-chain `bytes32` (with or without `0x`) after the receipt 
 
 ```typescript
 import { ethers } from "ethers";
-import { ROBINHOOD_MAINNET, VEYA_ABI, VEYA_CONTRACT_ADDRESS, explorerTxUrl } from "@veyanet/sdk";
+import { ROBINHOOD_MAINNET, VEYA_ABI, explorerTxUrl } from "@veyanet/sdk";
 
 const provider = new ethers.JsonRpcProvider(ROBINHOOD_MAINNET.rpcUrl);
-const contract = new ethers.Contract(VEYA_CONTRACT_ADDRESS, VEYA_ABI, provider);
+const contract = new ethers.Contract(ROBINHOOD_MAINNET.contractAddress, VEYA_ABI, provider);
 const iface = new ethers.Interface(VEYA_ABI);
 
 export async function inspectTx(txHash: string) {
@@ -617,8 +616,8 @@ flowchart TD
 ### First-time auditor setup
 
 1. Install Node 20+. `npm install && npm test`.
-2. Confirm `ROBINHOOD_MAINNET_CHAIN_ID` matches `eth_chainId` and `VEYA_CONTRACT_ADDRESS` matches this document.
-3. Fetch `0x4314faefee6f1c635f91dd075384d4816e10abd84b9bb88e3328b51e630e395d` and assert `to`.
+2. Confirm `ROBINHOOD_MAINNET_CHAIN_ID` matches `eth_chainId` and `ROBINHOOD_MAINNET.contractAddress` (0x87dC582eEA544A434a5C1e30Ca3d12c1e548a674) matches this document.
+3. Fetch the mainnet receipt `0x7e5c99259b32efd8d7a02e445b942fab6ea586badf4bea6761a31d11b139e0d6` and assert `to`.
 4. Place agent public keys in a vault the CI runner can read. Do not fetch them from a public JSON bucket without authentication.
 5. Script `inspectTx` + identity + optional `verifyPQ`. Fail the job on throw.
 

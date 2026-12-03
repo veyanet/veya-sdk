@@ -283,7 +283,7 @@ Related surfaces (outside this package):
 | Guide | Responsibility |
 |-------|----------------|
 | [sdk/configuration.md](./sdk/configuration.md) | `VeyaClientConfig`, environment variables, `resolveConfig` |
-| [sdk/agent-control.md](./sdk/agent-control.md) | `VeyaAgentControl`: wallet permissions, priced tasks, receipts timeline (non-custodial; tested on testnet, unreleased) |
+| [sdk/agent-control.md](./sdk/agent-control.md) | `VeyaAgentControl`: wallet permissions, priced tasks, receipts timeline (non-custodial) |
 | [sdk/stats.md](./sdk/stats.md) | `VeyaStats` / `getStats()`: public progress numbers from `GET /v1/stats` with source, network and as-of on every figure |
 | [sdk/pq-crypto.md](./sdk/pq-crypto.md) | SDK PQ primitives: keygen, sign, verify, BLAKE3 hash |
 | [sdk/evm-anchoring.md](./sdk/evm-anchoring.md) | `EvmAnchor`, ethers v6 writes, chain-id guard |
@@ -344,7 +344,7 @@ flowchart TB
 |-------|-------|
 | Solidity source | Vendored as ABI in `src/abi/Veya.json` (this package) |
 | Testnet address | `0x1a1Dc3c55550FCE9F70ef6cDEeF967c0b72a5d84` |
-| SDK constant | `VEYA_CONTRACT_ADDRESS` / `ROBINHOOD_TESTNET.contractAddress` |
+| SDK constant | `ROBINHOOD_TESTNET.contractAddress` (`VEYA_CONTRACT_ADDRESS` is the mainnet address) |
 | Function count | 10 writes + public mapping getters + constants |
 | Record types | 9 structs behind 9 mappings |
 | Max ML-DSA signature on-chain | 4,627 bytes (`MAX_MLDSA_SIG_LEN`) |

@@ -20,7 +20,7 @@ Public and read-only, no key needed. These are Veya's progress numbers, counted 
 curl -s "https://api.veyanet.tech/v1/stats?network=testnet"
 ```
 
-> Status (10 Nov 2026): the endpoint is in the local build only. It goes live on `api.veyanet.tech` with the next backend deploy. The production API reports `network: mainnet`, and wallet permissions are not live on mainnet yet, so the mainnet permission, payment and receipt figures will read **0** until they are.
+> Status (1.3.0, 3 Dec 2026): live at `https://api.veyanet.tech/v1/stats`. Mainnet permission, payment and receipt totals read **0** until wallet permissions are switched on with the production spending key.
 
 ## The rules every number follows
 

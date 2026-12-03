@@ -337,7 +337,7 @@ After a Solidity change:
 1. Compile in `Veya Protocol`
 2. Copy ABI + bytecode into `src/abi/Veya.json`
 3. Deploy with ethers `ContractFactory` from a funded payer
-4. Update `VEYA_CONTRACT_ADDRESS` in `src/abi/index.ts` and `ROBINHOOD_TESTNET.contractAddress` in `src/chain.ts`
+4. Update `VEYA_CONTRACT_ADDRESS` in `src/abi/index.ts` (mainnet) and `ROBINHOOD_TESTNET.contractAddress` in `src/chain.ts`
 5. Update [NETWORK_PIN.md](./NETWORK_PIN.md), `src/abi/index.ts`, and `src/chain.ts`
 6. Run `npm test` (ABI camelCase names must match `INSTRUCTION_NAMES`)
 
