@@ -6,7 +6,7 @@
   **The official TypeScript client for Veya, the trust layer for AI agents that touch money: allow, limit, block, and prove with receipts on Robinhood Chain.**
 
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-  [![NPM Version](https://img.shields.io/badge/@veyanet/sdk-1.2.13-cb3837.svg?style=flat-edge)](https://www.npmjs.com/package/@veyanet/sdk)
+  [![NPM Version](https://img.shields.io/badge/@veyanet/sdk-1.3.0-cb3837.svg?style=flat-edge)](https://www.npmjs.com/package/@veyanet/sdk)
   [![Node Version](https://img.shields.io/badge/Node-%3E%3D20-green.svg?style=flat-edge)](https://nodejs.org)
   [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue?style=flat-edge)](https://www.typescriptlang.org/)
 
@@ -22,11 +22,11 @@
 
 | Status | What |
 |---|---|
-| ✅ Live in 1.2.13 (npm) | Post-quantum identity, BLAKE3 commitments, 2-of-3 consensus, sealed execution, `Veya.sol` anchoring on Mainnet, `proveInput`, `sealDecision`, `$VEYA` tier reads |
-| 🧪 In this tree, tested on Robinhood Chain Testnet, not yet published | `VeyaAgentControl` (wallet permissions, priced tasks, receipts timeline), `VeyaStats` / `getStats()` (public progress numbers) |
+| ✅ Live in 1.3.0 (npm) | Post-quantum identity, BLAKE3 commitments, 2-of-3 consensus, sealed execution, `Veya.sol` anchoring on Mainnet, `proveInput`, `sealDecision`, `$VEYA` tier reads |
+| ✅ Live in 1.3.0 (npm) | `VeyaAgentControl` (wallet permissions, priced tasks, receipts timeline), `VeyaStats` / `getStats()` (public progress numbers) |
 | 🗺 Later | Mainnet wallet permissions (key storage is built and fork-tested; waits on the production key-encryption key, gas sponsorship and multi-process safety), optional plug-ins, FHE (Phase 4) |
 
-The **VEYA Protocol** is a cryptographically shielded execution layer engineered for post-quantum resilient autonomous agent fleets on **Robinhood Chain**. Traditional LLM agent frameworks suffer from severe structural vulnerabilities: because agents require private execution contexts—such as API integration credentials, proprietary system prompts, treasury authority, and policy rules—running them in standard host runtimes exposes sensitive state in plaintext to host operators, database administrators, and network intermediaries.
+The **VEYA Protocol** is a cryptographically shielded execution layer engineered for post-quantum resilient autonomous agent fleets on **Robinhood Chain**. Traditional LLM agent frameworks suffer from severe structural vulnerabilities: because agents require private execution contexts-such as API integration credentials, proprietary system prompts, treasury authority, and policy rules-running them in standard host runtimes exposes sensitive state in plaintext to host operators, database administrators, and network intermediaries.
 
 VEYA solves this security gap by establishing client-side cryptographic boundaries and post-quantum attestation primitives. Sensitive agent workloads are protected through local post-quantum key generation (**ML-DSA-44**), quantum-resistant session negotiation (**Kyber-768**), high-throughput cryptographic digests (**BLAKE3-256**), sealed execution with **AES-256-GCM** (software sealed-node), and **2-of-3 multi-node consensus**.
 
