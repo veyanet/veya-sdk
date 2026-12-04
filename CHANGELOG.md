@@ -8,7 +8,7 @@ This package settles on Robinhood Chain through `Veya.sol`, a protocol contract 
 
 ---
 
-## [Unreleased]
+## [1.3.0] - 2026-12-03
 
 ### Changed
 - Wallet permissions follow the API's new grant routes: `prepareMetaMask` / `submitMetaMask` / `grantWithMetaMask(req, provider)` (MetaMask Advanced Permissions, `wallet_requestExecutionPermissions`) and `prepareAllowance` / `confirmAllowance` / `grantWithAllowance(req, wallet)` (capped token approve, any wallet). `request`, `submitSignature` and `grantWithSigner` are deprecated: the hosted API answers `410 LEGACY_GRANT_OFF` for them.
@@ -17,13 +17,21 @@ This package settles on Robinhood Chain through `Veya.sol`, a protocol contract 
 - `VeyaAgentControl` with `permissions`, `tasks` and `activity` clients for the VEYA API: wallet permissions (request, sign with your own wallet, spend, pause/resume, revoke, emergency stop with one batch revoke transaction), priced tasks (quote, approve with your wallet, run, cancel), and the receipts timeline with `evidence: "on_chain" | "recorded_by_veya"`. Helpers take a signer you control; the SDK never asks for a private key. Docs: `docs/sdk/agent-control.md`.
 - `isOnChain(receipt)`: true only when a transaction backs the receipt.
 - `VeyaStats` and `getStats({ network })` for the API's new public `GET /v1/stats`: agents, permissions, receipts by kind and evidence, allowed vs blocked, approvals, payments and ETH volume under permissions, unique wallets, call counts and a 30-day series. Every figure is typed `StatFigure<T>` (`value`, `source: "on_chain" | "read_from_chain" | "recorded_by_veya"`, `network`, `asOf`). `VeyaAgentControl` exposes the same client as `veya.stats`. Docs: `docs/sdk/stats.md`. Example: `examples/progress-stats.ts`. Test: `tests/stats.test.ts`.
-- `SDK_CLIENT_ID` (`sdk/1.2.13`). Outside browsers, API calls send `X-Veya-Client: sdk/<version>` so the API can count SDK traffic. Browsers send nothing extra, so there is no new CORS preflight.
+- `SDK_CLIENT_ID` (`sdk/1.3.0`). Outside browsers, API calls send `X-Veya-Client: sdk/<version>` so the API can count SDK traffic. Browsers send nothing extra, so there is no new CORS preflight.
 
 ### Changed
-- README lead now states the approved positioning (allow, limit, block, prove with receipts on Robinhood Chain; non-custodial) and a status table (live in 1.2.13 / in this tree on testnet / later).
+- README lead now states the approved positioning (allow, limit, block, prove with receipts on Robinhood Chain; non-custodial) and a status table (live in 1.3.0, and what turns on once the production spending key is set).
 - `VeyaAgentControl` request headers: `init.headers` can no longer override `accept` or `authorization`.
 
-## [1.2.13] — 2026-11-06
+### Fixed
+- `VEYA_CONTRACT_ADDRESS` and `VEYA_PROTOCOL_CONTRACT_ADDRESS` are now the mainnet Veya.sol address (`0x87dC582eEA544A434a5C1e30Ca3d12c1e548a674`). They used to be the older Testnet address, which has no code on Robinhood Chain mainnet. The Testnet address stays in `ROBINHOOD_TESTNET.contractAddress`. Test: `tests/mainnet-constants.test.ts`.
+- `permissions.stopEverything(wallet)` now also sends the `approve(spender, 0)` transaction for each token allowance (USDG) and confirms it, so `allRevoked` is true only when every permission is revoked on chain. The result type lists `allowanceTxs` and `delegationGrantIds`.
+- `EvmAnchor` no longer reuses a nonce when two writes are sent back to back (the ethers request cache is off for its provider).
+- `pingRpc` closes its provider when the RPC is down, so the process can exit.
+- `randomUuidBytes()` returns an RFC 4122 version 4 id, so `uuidStringToBytes(uuidBytesToString(id))` works.
+- QUICKSTART and VERIFICATION mainnet snippets check `ROBINHOOD_MAINNET.contractAddress` and use a mainnet receipt.
+
+## [1.2.13] - 2026-11-06
 
 Packaging, version and documentation release, published together with `@veyanet/mcp` 1.2.13, which pins this version exactly. The runtime source (`src/`) is the same as 1.2.12: no API, ABI, settlement, sealed-execution or post-quantum changes, and no new exports.
 
@@ -38,7 +46,7 @@ Packaging, version and documentation release, published together with `@veyanet/
 
 ---
 
-## [1.2.12] — 2026-11-01
+## [1.2.12] - 2026-11-01
 
 Adds a read client for the hosted API's $VEYA account tiers, released alongside `@veyanet/mcp` 1.2.12 (which adds the `veya_tier` tool; that MCP release still pinned `@veyanet/sdk` 1.2.11). No ABI, settlement, sealed-execution or post-quantum changes since 1.2.11; every existing export is unchanged.
 
@@ -52,7 +60,7 @@ Adds a read client for the hosted API's $VEYA account tiers, released alongside 
 
 ---
 
-## [1.2.11] — 2026-10-30
+## [1.2.11] - 2026-10-30
 
 Version, wording and documentation release, published alongside `@veyanet/mcp` 1.2.11. No API, ABI or behaviour changes since 1.2.10. One returned text changed (see Changed).
 
@@ -70,7 +78,7 @@ Version, wording and documentation release, published alongside `@veyanet/mcp` 1
 
 ---
 
-## [1.2.10] — 2026-10-25
+## [1.2.10] - 2026-10-25
 
 Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10. No runtime API changes.
 
@@ -87,12 +95,12 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [1.2.9] — 2026-10-25
+## [1.2.9] - 2026-10-25
 
 ### Changed
 - Package version **1.2.9**, released together with `@veyanet/mcp` 1.2.9 (Metered Call Guard). No API change.
 
-## [1.2.8] — 2026-10-17
+## [1.2.8] - 2026-10-17
 
 ### Fixed (launch)
 - `sealDecision` sets `sealed.transaction` to the chain receipt hash.
@@ -127,7 +135,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [1.2.8] — 2026-10-02
+## [1.2.8] - 2026-10-02
 
 ### Added
 - Phase 3 gates that do not deploy: Robinhood Chain is the chosen network and `settlementLive` stays false. A receipt keeps the chain id that produced it (`RECEIPT_CHAIN` if a caller tries to relabel it). Guest Use on mainnet stays no, and `VEYA_MAINNET_GUEST_KILL` defaults to halted. A real-ETH amount above 0.01 ETH returns `FEE_CAP`. `mainnetDeployPlan` does not broadcast.
@@ -138,7 +146,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [1.2.7] — 2026-10-02
+## [1.2.7] - 2026-10-02
 
 ### Added
 - `ROBINHOOD_MAINNET`:, RPC `https://rpc.mainnet.chain.robinhood.com`, explorer `https://robinhoodchain.blockscout.com`. The contract address in this cut was filled later; see Unreleased.
@@ -149,21 +157,21 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [1.2.6] — 2026-10-02
+## [1.2.6] - 2026-10-02
 
 ### Added
 - `sealDecision` first landed here: evidence id and decision in, sealed runtime first, then a 2-of-3 ML-DSA quorum, then one `attestExecution` when a payer is available.
 
 ---
 
-## [1.2.5] — 2026-10-01
+## [1.2.5] - 2026-10-01
 
 ### Added
-- A receipt that called a different contract still returns the full proof object. `refusal` is `transaction did not target Veya.sol — not a VEYA proof`.
+- A receipt that called a different contract still returns the full proof object. `refusal` is `transaction did not target Veya.sol - not a VEYA proof`.
 
 ---
 
-## [1.2.4] — 2026-09-30
+## [1.2.4] - 2026-09-30
 
 ### Added
 - `proveInput`: text or canonical JSON becomes a BLAKE3 digest. A `0x` transaction hash is read from the live receipt. Success is a parsed `Veya.sol` log plus the explorer link. A hash with no VEYA log is a refusal.
@@ -173,7 +181,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [1.2.3] — 2026-09-29
+## [1.2.3] - 2026-09-29
 
 ### Changed
 - Package identity and the honesty card report `1.2.3`.
@@ -181,7 +189,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [1.2.2] — 2026-09-20
+## [1.2.2] - 2026-09-20
 
 ### Added
 - Preflight unfunded-payer check on every `EvmAnchor` write (`UNFUNDED_PAYER`).
@@ -206,14 +214,14 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [1.2.1] — 2026-09-08
+## [1.2.1] - 2026-09-08
 
 ### Added
 - `VeyaClient` exposes the read-only commitment, nullifier, and spending-limit lookups.
 
 ---
 
-## [1.2.0] — 2026-09-07
+## [1.2.0] - 2026-09-07
 
 ### Added
 - Phase 2 SDK completion: on-chain read helpers (`commitmentExists`, `getCommitment`, `getNullifier`, `getSpendingLimitOnChain`, `verifyCommitmentOnChain`).
@@ -235,7 +243,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [1.1.0] — 2026-09-06
+## [1.1.0] - 2026-09-06
 
 ### Added
 - Phase 2 operator surface aligned with hosted API `https://api.veyanet.tech` (Testnet).
@@ -251,7 +259,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [1.0.0] — 2026-08-31
+## [1.0.0] - 2026-08-31
 
 ### Added
 - **Canonical Package Release**: Official `@veyanet/sdk` release for Robinhood Chain with hosted API (`https://api.veyanet.tech`).
@@ -269,7 +277,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [0.1.2] — 2026-06-23
+## [0.1.2] - 2026-06-23
 
 ### Added
 - **Distributed Compute Resource**: Added `veya.compute` (`DecentralizedComputeResource`) to orchestrate multi-node consensus-based tasks.
@@ -279,7 +287,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [0.1.1] — 2026-06-02
+## [0.1.1] - 2026-06-02
 
 ### Added
 - **Comprehensive Documentation Suite**: Complete rewrite of technical documentation (`api-keys`, `api-map`, `ARCHITECTURE`, `authentication`, `configuration`, `crypto`, `environments-and-agents`, `error-handling`, `executions`, `memory`, `proofs-and-anchoring`, `quickstart`, Robinhood Chain network pin).
@@ -292,7 +300,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [0.1.0] — 2026-05-31
+## [0.1.0] - 2026-05-31
 
 ### Added
 - **Initial Public Alpha** of `@veyanet/sdk` for Robinhood Chain.
@@ -309,7 +317,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [0.0.4-beta] — 2026-05-15
+## [0.0.4-beta] - 2026-05-15
 
 ### Added
 - **Spending Budget Enforcement**: Introduced spend tracking in **wei** on execution calls. The API tracks cumulative period spend and throws `402 Payment Required` if the environment limit is exceeded.
@@ -322,7 +330,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [0.0.3-alpha] — 2026-04-28
+## [0.0.3-alpha] - 2026-04-28
 
 ### Added
 - **Robinhood Host Signer Integration**: Connected the SDK to the VEYA host signer for subsidized settlement writes on Robinhood Chain testnet.
@@ -335,7 +343,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [0.0.2-alpha] — 2026-04-10
+## [0.0.2-alpha] - 2026-04-10
 
 ### Added
 - **Wallet JWT Authentication**: Implemented the two-step `GET /auth/nonce` and `POST /auth/verify` flow for wallet sign-in.
@@ -347,7 +355,7 @@ Documentation and consistency release, published alongside `@veyanet/mcp` 1.2.10
 
 ---
 
-## [0.0.1-pre.0] — 2026-03-22
+## [0.0.1-pre.0] - 2026-03-22
 
 ### Added
 - Repository initialization for the Robinhood Chain SDK.
