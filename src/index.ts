@@ -1,5 +1,5 @@
 /**
- * VEYA Post-Quantum SDK — Robinhood Chain
+ * VEYA Post-Quantum SDK - Robinhood Chain
  *
  * TypeScript SDK for bounded agent infra: environments, sealed execution,
  * 2-of-3 validator consensus, and Veya.sol settlement on Robinhood Chain.
@@ -8,7 +8,7 @@
  */
 
 export const SDK_NAME = "@veyanet/sdk";
-export const SDK_VERSION = "1.2.13";
+export const SDK_VERSION = "1.3.0";
 
 /** What this package is, in one object operators can log from doctor scripts. */
 export const SDK_SURFACE = {
