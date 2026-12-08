@@ -83,7 +83,7 @@ export interface VeyaApiOptions {
 
 /** A non-2xx API answer. `code` is the API code (DAILY_LIMIT, RATE_LIMIT, WALLET_TAKEN, …). */
 /** Sent as `X-Veya-Client` so the API can count SDK calls (GET /v1/stats `calls.sdk`). Keep in step with SDK_VERSION. */
-export const SDK_CLIENT_ID = "sdk/1.3.0";
+export const SDK_CLIENT_ID = "sdk/1.3.1";
 
 /**
  * `X-Veya-Client` outside browsers only. A browser would need a CORS preflight for a custom header, and an API

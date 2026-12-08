@@ -8,6 +8,15 @@ This package settles on Robinhood Chain through `Veya.sol`, a protocol contract 
 
 ---
 
+## [1.3.1] - 2026-12-08
+
+Docs and version only. No API, type or behaviour changes.
+
+### Changed
+- README status table: wallet permissions are now listed as live on Robinhood Chain mainnet (since 8 Dec 2026). An agent spends from your own wallet under a permission you grant (cap per day or week, allowed payees, end date, max uses), and you can pause, resume or revoke it. The "Later" row now lists gas sponsorship for your own wallet transactions, KMS/HSM storage for the spending key, optional plug-ins and FHE.
+- `docs/sdk/stats.md` status note: mainnet permission, payment and receipt totals can now go above 0.
+- `SDK_VERSION` is `1.3.1` and API calls outside browsers send `X-Veya-Client: sdk/1.3.1`.
+
 ## [1.3.0] - 2026-12-03
 
 ### Changed

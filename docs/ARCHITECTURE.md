@@ -7,7 +7,7 @@
 
   [![Mainnet](https://img.shields.io/badge/Default-Mainnet-blue?style=flat-edge)](https://robinhoodchain.blockscout.com/address/0x87dC582eEA544A434a5C1e30Ca3d12c1e548a674)
   [![ethers v6](https://img.shields.io/badge/ethers-v6-purple?style=flat-edge)](https://docs.ethers.org/v6/)
-  [![@veyanet/sdk](https://img.shields.io/badge/%40veyanet%2Fsdk-1.3.0-green?style=flat-edge)](https://www.npmjs.com/package/@veyanet/sdk)
+  [![@veyanet/sdk](https://img.shields.io/badge/%40veyanet%2Fsdk-1.3.1-green?style=flat-edge)](https://www.npmjs.com/package/@veyanet/sdk)
 
   **[Documentation Hub](../README.md)** • **[Post-Quantum](./POST_QUANTUM.md)** • **[Quickstart](./QUICKSTART.md)** • **[Verification](./VERIFICATION.md)**
 

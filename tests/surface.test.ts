@@ -12,8 +12,8 @@ import {
 } from "../src/index.js";
 
 describe("SDK surface", () => {
-  it("pins package version 1.3.0 and honesty card", () => {
-    expect(SDK_VERSION).toBe("1.3.0");
+  it("pins package version 1.3.1 and honesty card", () => {
+    expect(SDK_VERSION).toBe("1.3.1");
     expect(SDK_SURFACE.sealed).toBe("AES-256-GCM");
     expect(SDK_SURFACE.sealed).toBe("AES-256-GCM");
     expect(SDK_SURFACE.settlement).toBe("mainnet");

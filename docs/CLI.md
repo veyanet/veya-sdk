@@ -9,7 +9,7 @@ The optional binary `veya` (`veya-cli`) lives in **`cli`**. Use it if you want l
 | Field | Value |
 |-------|-------|
 | **Package** | `@veyanet/sdk` |
-| **Version** | 1.3.0 |
+| **Version** | 1.3.1 |
 | **Runtime** | Node.js 20+ |
 | **Crypto** | ML-DSA-44, Kyber-768, BLAKE3-256 |
 | **Chain** | Mainnet by default. Testnet is explicit |

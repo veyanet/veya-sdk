@@ -20,7 +20,7 @@ Public and read-only, no key needed. These are Veya's progress numbers, counted 
 curl -s "https://api.veyanet.tech/v1/stats?network=testnet"
 ```
 
-> Status (1.3.0, 3 Dec 2026): live at `https://api.veyanet.tech/v1/stats`. Mainnet permission, payment and receipt totals read **0** until wallet permissions are switched on with the production spending key.
+> Status (8 Dec 2026): live at `https://api.veyanet.tech/v1/stats`. Wallet permissions are on for Robinhood Chain mainnet since 8 Dec 2026, so the mainnet permission, payment and receipt totals can now go above 0. Dev/test rows and team/test wallets are left out (see below).
 
 ## The rules every number follows
 
